@@ -5,4 +5,4 @@ celery==5.7.0
 redis==8.2.1
 PyJWT==2.15.1
 prometheus_client==0.27.0
-packaging==26.0
+packaging==26.4
