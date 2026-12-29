@@ -1,0 +1,5 @@
+1:let token = "";
+6:  if (token) headers.authorization = "Bearer " + token;
+21:    token = (await api("/api/login", { method: "POST",
+22:      body: JSON.stringify({ email: $("email").value, password: $("password").value }) })).token;
+32:      headers: { "idempotency-key": crypto.randomUUID() },

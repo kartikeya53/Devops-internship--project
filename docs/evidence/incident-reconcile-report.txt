@@ -1,0 +1,17 @@
+1. Users with failed jobs in the window, and what they were charged
+ id |       email        | failed_jobs | wrongly_charged 
+----+--------------------+-------------+-----------------
+  1 | user1@example.test |           5 |               0
+  2 | user2@example.test |           5 |               0
+(2 rows)
+
+2. Reservations never settled (should only be open jobs)
+ id | user_id | status | created_at 
+----+---------+--------+------------
+(0 rows)
+
+3. Balance must equal grants minus captures (zero rows = consistent)
+ id | credits_balance | ledger_balance 
+----+-----------------+----------------
+(0 rows)
+

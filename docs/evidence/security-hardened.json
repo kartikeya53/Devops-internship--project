@@ -1,0 +1,26 @@
+{
+  "T1 user2 reads user1 job (IDOR)": 404,
+  "T2 user2 list contains user1 job": false,
+  "T3 job read without token": 401,
+  "T4 forged token": 401,
+  "T5 normal user calls admin stats": 403,
+  "T6 /metrics reachable": 404,
+  "T7 API docs reachable": 404,
+  "T8 scrape: 500 rapid list requests": {
+    "sent": 500,
+    "codes": {
+      "200": 23,
+      "429": 477
+    },
+    "seconds": 0.3
+  },
+  "T9 scrape with python UA": 403,
+  "T10 password guessing, 60 tries": {
+    "sent": 60,
+    "codes": {
+      "401": 4,
+      "429": 56
+    },
+    "seconds": 0.2
+  }
+}

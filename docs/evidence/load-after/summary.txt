@@ -1,0 +1,28 @@
+/home/claude/venv/lib/python3.13/site-packages/locust/user/users.py:35: DeprecationWarning: geventhttpclient.useragent.ConnectionError is deprecated, use RequestError
+  from geventhttpclient.useragent import ConnectionError
+/home/claude/venv/lib/python3.13/site-packages/locust/contrib/fasthttp.py:30: DeprecationWarning: geventhttpclient.useragent.ConnectionError is deprecated, use RequestError
+  from geventhttpclient.useragent import CompatRequest, CompatResponse, ConnectionError, UserAgent
+[2026-12-29 14:56:18,782] vm/INFO/locust.main: Starting Locust 2.48.0
+[2026-12-29 14:56:18,783] vm/INFO/locust.main: Run time limit set to 240 seconds
+[2026-12-29 14:56:18,788] vm/INFO/locust.runners: Ramping to 50 users at a rate of 50.00 per second
+[2026-12-29 14:56:18,797] vm/INFO/locust.runners: All users spawned: {"Creator": 50} (50 total users)
+[2026-12-29 15:00:18,784] vm/INFO/locust.main: --run-time limit reached, shutting down
+JOBS completed=168 median_s=63.1 p95_s=90.2
+[2026-12-29 15:00:18,801] vm/INFO/locust.main: Shutting down (exit code 0)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+POST     /api/generate                                                                    217     0(0.00%) |    124       6    1024     11 |    0.90        0.00
+GET      /api/jobs/[id]                                                                  3881     0(0.00%) |     10       2      90      8 |   16.18        0.00
+POST     /api/login                                                                        50     0(0.00%) |   1130     635    1358   1200 |    0.21        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                      4148     0(0.00%) |     30       2    1358      8 |   17.29        0.00
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+POST     /api/generate                                                                          11     14     25    290    540    670    840    970   1000   1000   1000    217
+GET      /api/jobs/[id]                                                                          8     10     12     13     17     26     38     51     87     90     90   3881
+POST     /api/login                                                                           1200   1300   1300   1300   1300   1358   1358   1358   1358   1358   1358     50
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                              8     10     12     14     20     34    310    970   1300   1358   1358   4148
+

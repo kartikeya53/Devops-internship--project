@@ -1,0 +1,6 @@
+15:10:57 INJECT generation failure
+15:10:57 10 jobs submitted
+15:10:57 INJECT bad tokens + high request volume for 100 s
+15:12:37 volume stopped after 8550 requests
+15:14:47 INJECT worker killed (SIGKILL)
+15:16:37 drill done

@@ -1,0 +1,23 @@
+digraph arch {
+  rankdir=LR; fontname="Helvetica"; nodesep=0.35; ranksep=0.7;
+  node [shape=box, style="rounded,filled", fillcolor=white, fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=9];
+  user [label="Browser\n(web app, JWT session)"];
+  subgraph cluster_edge { label="Edge (public)"; style=dashed;
+    cf [label="Cloudflare WAF\n(Terraform, not applied)", style="rounded,dashed"];
+    nginx [label="nginx\nrate limit, bot UA block,\nhides /metrics"]; }
+  subgraph cluster_priv { label="Private network"; style=dashed;
+    api [label="FastAPI\nauth, validation, per-user limits"];
+    redis [label="Redis\nqueue, rate counters, heartbeat", shape=cylinder];
+    worker [label="Celery worker\n30-90 s simulated generation"];
+    ops [label="ops\nreconciler + exporter"];
+    db [label="PostgreSQL 16\nRLS, SECURITY DEFINER functions", shape=cylinder]; }
+  subgraph cluster_obs { label="Monitoring (localhost only)"; style=dashed;
+    prom [label="Prometheus\nalert rules"]; am [label="Alertmanager"]; sink [label="Webhook receiver"]; dash [label="Dashboard\n(Grafana in compose)"]; }
+  user -> cf [label="HTTPS"]; cf -> nginx; nginx -> api [label="HTTP"];
+  api -> db [label="role app_api"]; api -> redis [label="job id"];
+  redis -> worker [label="job id"]; worker -> db [label="role app_worker"];
+  ops -> db [label="owner role"]; ops -> redis;
+  prom -> api [label="scrape", style=dotted]; prom -> ops [label="scrape", style=dotted];
+  prom -> am -> sink; dash -> prom [label="query", style=dotted];
+}

@@ -1,0 +1,16 @@
+digraph tb {
+  rankdir=TB; fontname="Helvetica"; ranksep=0.55;
+  node [shape=box, style="rounded,filled", fillcolor=white, fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=9];
+  subgraph cluster_0 { label="TB0: Internet (untrusted)"; style=filled; fillcolor="#fde8e8";
+    u [label="Users"]; bot [label="Scrapers, brute force,\ncurious authenticated users"]; }
+  subgraph cluster_1 { label="TB1: Edge"; style=filled; fillcolor="#fff3da";
+    e [label="nginx / Cloudflare\nControls: WAF, rate limit, UA block\nEvidence: T6 T8 T9 T10"]; }
+  subgraph cluster_2 { label="TB2: Application (authenticated, still not trusted)"; style=filled; fillcolor="#e8f0fd";
+    a [label="API\nControls: JWT, validation, per-user limits\nEvidence: T3 T4 T5 T7"]; }
+  subgraph cluster_3 { label="TB3: Data (least privilege)"; style=filled; fillcolor="#e6f6e8";
+    d [label="Postgres\nAsset: prompts, results, credits, password hashes\nControls: RLS, no table writes for app roles\nEvidence: T1 T2, tests/test_credits.py"];
+    r [label="Redis\nAsset: job ids only\nControl: internal network\nOpen: no password (F-07)"]; }
+  ci [label="CI/CD\nAsset: code, secrets, image\nControls: gitleaks, pip-audit, bandit, Trivy, approval"];
+  u -> e [label="login, generate"]; bot -> e [label="abuse"]; e -> a; a -> d; a -> r; ci -> a [label="release", style=dashed];
+}

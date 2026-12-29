@@ -1,0 +1,16 @@
+# promtool test rules monitoring/alerts.test.yml
+rule_files: [alerts.yml]
+evaluation_interval: 30s
+tests:
+  - interval: 30s
+    input_series:
+      - {series: 'genqueue_jobs_retrying', values: '5x10'}
+      - {series: 'genqueue_finished_5m{status="failed"}', values: '0x10'}
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: GenerationFailures
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: "5 jobs failing or retrying"
+              action: "Check generation backend, filter logs by job_id. docs/runbooks.md#generationfailures"

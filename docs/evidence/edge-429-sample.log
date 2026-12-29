@@ -1,0 +1,5 @@
+{"ts":"2026-12-29T15:01:04+05:30","service":"edge","ip":"127.0.0.1","request_id":"30220e4ae36b121efc919513315db91d","method":"GET","path":"/api/jobs","status":429,"ua":"Mozilla/5.0 (security-test)"}
+{"ts":"2026-12-29T15:01:04+05:30","service":"edge","ip":"127.0.0.1","request_id":"c9a3def18f24471723425e79faece0a7","method":"GET","path":"/api/jobs","status":429,"ua":"Mozilla/5.0 (security-test)"}
+{"ts":"2026-12-29T15:01:04+05:30","service":"edge","ip":"127.0.0.1","request_id":"66f4f77577b3f98b2ddd9e40783ffe4b","method":"GET","path":"/api/jobs","status":429,"ua":"Mozilla/5.0 (security-test)"}
+{"ts":"2026-12-29T15:01:03+05:30","service":"edge","ip":"127.0.0.1","request_id":"02dc8b78ccabf04fd600ac4bd8c96cd2","method":"GET","path":"/api/admin/stats","status":403,"ua":"Mozilla/5.0 (security-test)"}
+{"ts":"2026-12-29T15:01:04+05:30","service":"edge","ip":"127.0.0.1","request_id":"1326166aa9fde5c70091e182c83c97bb","method":"GET","path":"/","status":403,"ua":"python-requests/2"}

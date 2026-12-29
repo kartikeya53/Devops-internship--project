@@ -1,0 +1,14 @@
+15:16:59 job 17739e96-ff42-4870-b06c-fdb9bb7b5b2d running; killing worker
+15:17:01 worker restarted
+15:18:37 final
+  status   | attempts 
+-----------+----------
+ succeeded |        2
+(1 row)
+
+  kind   | amount 
+---------+--------
+ reserve |      1
+ capture |      1
+(2 rows)
+

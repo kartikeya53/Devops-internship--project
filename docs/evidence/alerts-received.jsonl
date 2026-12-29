@@ -1,0 +1,6 @@
+{"received": "2026-12-29T09:41:14+00:00", "status": "firing", "alert": "AuthFailureSpike", "severity": "warning", "summary": "Repeated authentication failures"}
+{"received": "2026-12-29T09:42:09+00:00", "status": "firing", "alert": "AbnormalRequestVolume", "severity": "warning", "summary": "88.85454545454546 req/s, above normal"}
+{"received": "2026-12-29T09:43:09+00:00", "status": "resolved", "alert": "AbnormalRequestVolume", "severity": "warning", "summary": "57.25454545454546 req/s, above normal"}
+{"received": "2026-12-29T09:43:19+00:00", "status": "firing", "alert": "GenerationFailures", "severity": "critical", "summary": "10 jobs failing or retrying"}
+{"received": "2026-12-29T09:43:44+00:00", "status": "resolved", "alert": "AuthFailureSpike", "severity": "warning", "summary": "Repeated authentication failures"}
+{"received": "2026-12-29T09:46:14+00:00", "status": "firing", "alert": "WorkerDown", "severity": "critical", "summary": "No worker heartbeat"}

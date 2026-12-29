@@ -1,0 +1,42 @@
+groups:
+  - name: genqueue
+    rules:
+      - alert: WorkerDown
+        expr: genqueue_workers_alive < 1
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "No worker heartbeat", action: "Check worker logs, restart worker. docs/runbooks.md#workerdown"}
+      - alert: GenerationFailures
+        expr: genqueue_jobs_retrying + ignoring(status) genqueue_finished_5m{status="failed"} >= 5
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "{{ $value }} jobs failing or retrying", action: "Check generation backend, filter logs by job_id. docs/runbooks.md#generationfailures"}
+      - alert: QueueBacklog
+        expr: genqueue_oldest_queued_seconds > 120
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "Oldest job waiting {{ $value | humanizeDuration }}", action: "Scale worker concurrency or replicas"}
+      - alert: CreditLedgerMismatch
+        expr: genqueue_credit_mismatch_users > 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "Reserved credits do not match open jobs", action: "Run scripts/reconcile_report.sql"}
+      - alert: ApiDown
+        expr: up{job="api"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "API not responding to scrapes", action: "Check api process, roll back last deploy"}
+      - alert: ApiErrorRate
+        expr: sum(rate(http_requests_total{status=~"5.."}[2m])) / clamp_min(sum(rate(http_requests_total[2m])), 1) > 0.05
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: "More than 5% of requests are 5xx", action: "Search logs for level=ERROR"}
+      - alert: AuthFailureSpike
+        expr: increase(genqueue_auth_failures_total[1m]) > 20
+        labels: {severity: warning, type: security}
+        annotations: {summary: "Repeated authentication failures", action: "Find source IP in edge logs and block"}
+      - alert: AbnormalRequestVolume
+        expr: sum(rate(http_requests_total{route!="/metrics"}[1m])) > 50
+        for: 30s
+        labels: {severity: warning, type: security}
+        annotations: {summary: "{{ $value }} req/s, above normal", action: "Possible scraping, check top clients at the edge"}

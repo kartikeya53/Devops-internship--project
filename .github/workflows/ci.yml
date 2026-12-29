@@ -1,0 +1,77 @@
+name: ci
+on: [push, pull_request]
+permissions: {contents: read}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: {POSTGRES_PASSWORD: ci-only, POSTGRES_DB: genqueue}
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DATABASE_OWNER_URL: postgresql://postgres:ci-only@localhost:5432/genqueue
+      DATABASE_URL: postgresql://app_api:ci-only@localhost:5432/genqueue
+      WORKER_DATABASE_URL: postgresql://app_worker:ci-only@localhost:5432/genqueue
+      API_DB_PASSWORD: ci-only
+      WORKER_DB_PASSWORD: ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check app scripts tests
+      - name: Alert rule tests
+        run: docker run --rm -v "$PWD/monitoring:/m" -w /m --entrypoint promtool prom/prometheus:v3.5.0 test rules alerts.test.yml
+      - run: python scripts/migrate.py
+      - run: pytest -q tests
+
+  security:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Secret scan (blocks)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.0/gitleaks_8.24.0_linux_x64.tar.gz | tar xz gitleaks
+          ./gitleaks git --redact .
+      - name: Dependency scan (blocks)
+        run: pip install pip-audit && pip-audit -r requirements.txt
+      - name: Static analysis (medium+ blocks, low warns)
+        run: |
+          pip install bandit
+          bandit -r app scripts -ll
+          bandit -r app scripts || echo "::warning::bandit low severity findings"
+
+  image:
+    needs: [test, security]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t genqueue:${{ github.sha }} .
+      # Pin actions to a commit SHA before real use; trivy-action tags were hijacked in March 2026.
+      - name: Image scan, CRITICAL blocks
+        uses: aquasecurity/trivy-action@v0.35.0
+        with: {image-ref: "genqueue:${{ github.sha }}", severity: CRITICAL, exit-code: "1", ignore-unfixed: true}
+      - name: Image scan, HIGH warns
+        uses: aquasecurity/trivy-action@v0.35.0
+        with: {image-ref: "genqueue:${{ github.sha }}", severity: HIGH, exit-code: "0"}
+      - name: Compose smoke test
+        run: |
+          cp .env.example .env
+          sed -i "s/change-me[a-z0-9-]*/ci-only-0123456789abcdef0123456789abcdef/" .env
+          IMAGE_TAG=${{ github.sha }} docker compose up -d --wait postgres redis api worker ops edge
+          sleep 5
+          curl -fsS -A smoke-test http://localhost:8080/healthz
+
+  approve-release:
+    if: github.ref == 'refs/heads/main'
+    needs: image
+    runs-on: ubuntu-24.04
+    environment: production   # add required reviewers in repo settings
+    steps:
+      - run: echo "approved ${{ github.sha }} - deploy with docs/runbooks.md"
