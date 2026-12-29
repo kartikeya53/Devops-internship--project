@@ -18,7 +18,7 @@ jobs:
       API_DB_PASSWORD: ci-only
       WORKER_DB_PASSWORD: ci-only
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -r requirements-dev.txt
@@ -31,7 +31,7 @@ jobs:
   security:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: {fetch-depth: 0}
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
@@ -51,7 +51,7 @@ jobs:
     needs: [test, security]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build -t genqueue:${{ github.sha }} .
       # Pin actions to a commit SHA before real use; trivy-action tags were hijacked in March 2026.
       - name: Image scan, CRITICAL blocks
