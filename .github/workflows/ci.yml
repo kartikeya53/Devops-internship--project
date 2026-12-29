@@ -55,10 +55,10 @@ jobs:
       - run: docker build -t genqueue:${{ github.sha }} .
       # Pin actions to a commit SHA before real use; trivy-action tags were hijacked in March 2026.
       - name: Image scan, CRITICAL blocks
-        uses: aquasecurity/trivy-action@v0.35.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with: {image-ref: "genqueue:${{ github.sha }}", severity: CRITICAL, exit-code: "1", ignore-unfixed: true}
       - name: Image scan, HIGH warns
-        uses: aquasecurity/trivy-action@v0.35.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with: {image-ref: "genqueue:${{ github.sha }}", severity: HIGH, exit-code: "0"}
       - name: Compose smoke test
         run: |
